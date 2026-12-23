@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuantumShield: A Hybrid Post-Quantum Secure File-Sharing and Messaging Platform implementing NIST FIPS 203 (ML-KEM-768), NIST FIPS 204 (ML-DSA-65), RFC 9180 hybrid key exchange, and AES-256-GCM.">
+  <meta name="author" content="QuantumShield Research & Engineering">
+  <title>QuantumShield — Hybrid Post-Quantum Secure File-Sharing & Messaging Platform</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>QuantumShield</h1>
+          <div class="brand-tagline">
+            <span>Hybrid Post-Quantum Secure Systems</span>
+            <span class="badge-fips" id="system-status-pill">NIST FIPS 203 & 204</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active identity -->
+      <div class="actor-switcher-wrap">
+        <label class="actor-label" for="active-user-select">Active identity:</label>
+        <select id="active-user-select" aria-label="Active identity"></select>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Main Navigation">
+      <button class="tab-btn active" data-tab="transfer" id="tab-btn-transfer">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        File Transfer
+      </button>
+      <button class="tab-btn" data-tab="attack" id="tab-btn-attack">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        Attack & Tamper Studio
+      </button>
+      <button class="tab-btn" data-tab="benchmark" id="tab-btn-benchmark">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Benchmarking Suite
+      </button>
+      <button class="tab-btn" data-tab="messaging" id="tab-btn-messaging">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        Secure Messaging
+      </button>
+      <button class="tab-btn" data-tab="identity" id="tab-btn-identity">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        Key Registry
+      </button>
+      <button class="tab-btn" data-tab="architecture" id="tab-btn-architecture">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+        Architecture
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         TAB 1: FILE TRANSFER
+         ======================================================================== -->
+    <main class="tab-content active" id="tab-transfer">
+      <div class="grid-2">
+        
+        <!-- Left: Sender Panel -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <svg width="20" height="20" fill="none" stroke="#00f2fe" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                Sender Envelope Console
+              </h2>
+              <p class="card-subtitle">Client-Side Authenticated Chunked Encryption</p>
+            </div>
+            <span class="badge-fips">Zero-Trust Server</span>
+          </div>
+
+          <form id="file-transfer-form">
+            <div style="margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(0,242,254,0.05); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid rgba(0,242,254,0.2);">
+              <label style="font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0;" for="transfer-mode-multi">
+                <input type="checkbox" id="transfer-mode-multi" style="cursor: pointer; width: 16px; height: 16px; accent-color: #00f2fe;">
+                <span>Broadcast Multi-Recipient Transfer</span>
+              </label>
+              <span class="badge-fips" style="background: rgba(0,242,254,0.15); color: #00f2fe;">O(1) Payload Novelty</span>
+            </div>
+
+            <div class="form-group" id="group-single-recipient">
+              <label class="form-label" for="transfer-recipient-select">Recipient Identity</label>
+              <select class="form-select" id="transfer-recipient-select"></select>
+            </div>
+
+            <div class="form-group" id="group-multi-recipients" style="display: none;">
+              <label class="form-label">Select Broadcast Recipients (Wrapped DEK per recipient)</label>
+              <div id="transfer-multi-recipients-list" style="background: rgba(10,15,25,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; max-height: 130px; overflow-y: auto;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Cryptographic Configuration Profile</label>
+              <div class="profile-selector">
+                <div class="profile-card" data-profile="classical">
+                  <div class="profile-card-header">
+                    <span class="profile-name">Classical</span>
+                    <span class="profile-tag classical">ECC</span>
+                  </div>
+                  <div class="profile-crypto-specs">
+                    X25519 (ECDH)<br>
+                    Ed25519 (Sign)<br>
+                    AES-256-GCM
+                  </div>
+                </div>
+
+                <div class="profile-card selected" data-profile="post-quantum">
+                  <div class="profile-card-header">
+                    <span class="profile-name">Post-Quantum</span>
+                    <span class="profile-tag pq">NIST FIPS</span>
+                  </div>
+                  <div class="profile-crypto-specs">
+                    ML-KEM-768 (FIPS 203)<br>
+                    ML-DSA-65 (FIPS 204)<br>
+                    AES-256-GCM
+                  </div>
+                </div>
+
+                <div class="profile-card hybrid" data-profile="hybrid">
+                  <div class="profile-card-header">
+                    <span class="profile-name">Hybrid Mode</span>
+                    <span class="profile-tag hybrid">Dual-PRK</span>
+                  </div>
+                  <div class="profile-crypto-specs">
+                    X25519 + ML-KEM-768<br>
+                    ML-DSA-65 (Sign)<br>
+                    AES-256-GCM
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="transfer-corpus-select">Select Demonstration Test File</label>
+              <select class="form-select" id="transfer-corpus-select"></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="transfer-custom-file">Or Upload Custom File</label>
+              <input type="file" class="form-input" id="transfer-custom-file">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="btn-encrypt-transfer">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Encrypt & Transfer Package
+            </button>
+          </form>
+
+          <div id="transfer-status-log" style="margin-top: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6;"></div>
+        </div>
+
+        <!-- Right: Recipient Inbox & Package Inspector -->
+        <div>
+          <!-- Inbox Card -->
+          <div class="glass-card" style="margin-bottom: 24px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">
+                  <svg width="20" height="20" fill="none" stroke="#10b981" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                  Recipient Inbox (<span id="current-actor-display">Active User</span>)
+                </h3>
+                <p class="card-subtitle">Encrypted Packages Awaiting Verification</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="refreshTransfers()">Refresh</button>
+            </div>
+            
+            <div id="transfer-inbox-list"></div>
+          </div>
+
+          <!-- Sent Packages Card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title" style="font-size:16px;">Transmitted Packages (Zero-Plaintext Ciphertext Store)</h3>
+            </div>
+            <div id="transfer-outbox-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Package Inspector Card (Collapsible) -->
+      <div class="glass-card" id="package-inspector-card" style="margin-top: 24px; display: none;">
+        <div class="card-header">
+          <h3 class="card-title">
+            <svg width="18" height="18" fill="none" stroke="#a78bfa" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Cryptographic Package Inspector (Zero Plaintext Released)
+          </h3>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('package-inspector-card').style.display='none'">Close</button>
+        </div>
+        <pre class="crypto-box" id="package-inspector-code"></pre>
+      </div>
+    </main>
+
+    <!-- ========================================================================
+         TAB 2: ATTACK & TAMPER STUDIO
+         ======================================================================== -->
+    <section class="tab-content" id="tab-attack">
+      <div class="grid-2">
+        <!-- Attack Configuration Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <svg width="20" height="20" fill="none" stroke="#f43f5e" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Live Adversarial Mutation Studio
+              </h2>
+              <p class="card-subtitle">Active Attacks against Authenticated Ciphertext & Manifests</p>
+            </div>
+            <span class="badge-fips" style="background:rgba(244,63,94,0.15); color:#fda4af;">Attack Simulator</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="attack-package-select">Target Encrypted Package</label>
+            <select class="form-select" id="attack-package-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="attack-type-select">Adversarial Mutation Vector</label>
+            <select class="form-select" id="attack-type-select">
+              <option value="bit_flip">SEC-01: Ciphertext Bit-Flip Attack (AEAD Tag Invalidation)</option>
+              <option value="manifest_edit">SEC-02: Manifest Metadata Forgery (Tampered Filename/Size)</option>
+              <option value="signature_tamper">SEC-03: Digital Signature Mutation (Corrupted ML-DSA Bytes)</option>
+              <option value="wrong_key">SEC-04: Unauthorized Recipient Decryption (unauthorized key)</option>
+            </select>
+          </div>
+
+          <button class="btn btn-danger" style="width: 100%;" id="btn-execute-attack">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            Execute Adversarial Attack
+          </button>
+
+          <hr style="border:none; border-top:1px solid var(--border-subtle); margin: 24px 0;">
+
+          <div>
+            <h3 style="font-family:var(--font-heading); font-size:15px; margin-bottom:12px;">Automated Security Test Suite (SEC-01 to SEC-07)</h3>
+            <button class="btn btn-purple" style="width: 100%;" id="btn-run-security-suite">
+              Run All 7 Automated Security Tests
+            </button>
+          </div>
+        </div>
+
+        <!-- Defense Terminal Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3 class="card-title">Live Cryptographic Defense Terminal</h3>
+            <span class="badge-fips">Real-time Defense</span>
+          </div>
+
+          <div class="terminal-window">
+            <div class="terminal-header">
+              <div class="terminal-dots">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+              </div>
+              <span class="terminal-title">quantumshield-defense-daemon</span>
+            </div>
+            <div class="terminal-body" id="attack-results-terminal">
+              <div class="log-entry">
+                <span class="log-time">[INIT]</span>
+                <span class="log-event SUCCESS">[ACTIVE]</span>
+                <span class="log-msg">AEAD tag verification, ML-DSA signature checks, and KEM decapsulation guards listening.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Test Suite Table -->
+      <div class="glass-card" style="margin-top: 24px;">
+        <div class="card-header">
+          <h3 class="card-title">Security Validation Matrix (Threat Model Verification)</h3>
+        </div>
+        <div id="security-suite-results">
+          <p style="color:var(--text-muted); font-size:13px;">Click "Run All 7 Automated Security Tests" above to verify all threat vectors.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 3: BENCHMARKING SUITE
+         ======================================================================== -->
+    <section class="tab-content" id="tab-benchmark">
+      <div class="card-header" style="margin-bottom: 20px;">
+        <div>
+          <h2 class="card-title" style="font-size: 22px;">Performance Evaluation Framework</h2>
+          <p class="card-subtitle">Repeatable micro-benchmarks and workload timings across Classical, Post-Quantum, and Hybrid configurations</p>
+        </div>
+        <button class="btn btn-primary" id="btn-run-benchmark">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Run Full Benchmark Suite
+        </button>
+      </div>
+
+      <!-- Stats Metric Cards -->
+      <div class="grid-4" style="margin-bottom: 24px;">
+        <div class="metric-stat-card">
+          <div class="stat-label">ML-KEM-768 Encapsulation</div>
+          <div class="stat-value" id="stat-kem-latency">~0.12 ms</div>
+          <div class="stat-desc">FIPS 203 Category 3</div>
+        </div>
+        <div class="metric-stat-card purple">
+          <div class="stat-label">ML-DSA-65 Verification</div>
+          <div class="stat-value" id="stat-dsa-latency">~0.18 ms</div>
+          <div class="stat-desc">FIPS 204 Category 3</div>
+        </div>
+        <div class="metric-stat-card emerald">
+          <div class="stat-label">Hybrid KEM Overhead</div>
+          <div class="stat-value" id="stat-hybrid-overhead">+32 Bytes</div>
+          <div class="stat-desc">X25519 Ephemeral Key</div>
+        </div>
+        <div class="metric-stat-card rose">
+          <div class="stat-label">Peak Memory (RSS)</div>
+          <div class="stat-value" id="stat-mem-rss">~45 MB</div>
+          <div class="stat-desc">Zero memory leakage</div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="glass-card">
+          <h3 class="chart-title">Key Encapsulation Latency</h3>
+          <p class="card-subtitle">Mean operation time in milliseconds</p>
+          <div id="chart-kem-encaps-latency" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="glass-card">
+          <h3 class="chart-title">Digital Signature Signing Latency</h3>
+          <p class="card-subtitle">Mean signing time in milliseconds</p>
+          <div id="chart-sig-signing-latency" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="glass-card">
+          <h3 class="chart-title">Cryptographic Artifact Sizes</h3>
+          <p class="card-subtitle">Public keys, signatures, and ciphertexts in bytes</p>
+          <div id="chart-artifact-sizes" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Detailed Comparative Table -->
+      <div class="glass-card">
+        <div class="card-header">
+          <h3 class="card-title">Comprehensive Profile Performance Matrix</h3>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="benchmark-table">
+            <thead>
+              <tr>
+                <th>Profile Configuration</th>
+                <th>KeyGen (ms)</th>
+                <th>KEM Encaps (ms)</th>
+                <th>KEM Decaps (ms)</th>
+                <th>Sign (ms)</th>
+                <th>Verify (ms)</th>
+                <th>Total PubKeys</th>
+                <th>KEM Ciphertext</th>
+                <th>Signature Size</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Feature 1: Network Latency & Packet-Loss Emulation Card -->
+      <div class="glass-card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="color:#00f2fe;">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              Network Latency & Packet-Loss Emulation Evaluation
+            </h3>
+            <p class="card-subtitle">Empirical comparison based on <strong>Souvatzidaki & Limniotis (Cryptography, 2025)</strong> and <strong>Montenegro et al. (FGCS, 2026)</strong> across 4 network profiles under TCP MTU fragmentation</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-run-network-bench">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Run Network Simulation
+          </button>
+        </div>
+
+        <div id="network-bench-results" style="margin-top: 10px;">
+          <p style="color:var(--text-muted); font-size:13px;">Click "Run Network Simulation" above to evaluate transmission times under simulated RTT (0.5ms - 200ms) and packet drop rates (0% - 3%).</p>
+        </div>
+      </div>
+
+      <!-- Feature 2: Multi-Recipient Scaling Card -->
+      <div class="glass-card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="color:#a78bfa;">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Multi-Recipient Scaling vs. Naive Re-Encryption
+            </h3>
+            <p class="card-subtitle">Novelty vs. <strong>Olushola & Meenakshi (Frontiers in Physics, 2026)</strong>: Demonstrating O(1) payload transmission with O(N) KEM DEK wrapping</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-run-multi-bench">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Run Scaling Benchmark
+          </button>
+        </div>
+
+        <div id="multi-bench-results" style="margin-top: 10px;">
+          <p style="color:var(--text-muted); font-size:13px;">Click "Run Scaling Benchmark" to compare QuantumShield wire size vs. Naive O(N) payload replication for up to 20 recipients.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 4: SECURE MESSAGING
+         ======================================================================== -->
+    <section class="tab-content" id="tab-messaging">
+      <div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="#00f2fe" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              End-to-End Post-Quantum Secure Chat
+            </h2>
+            <p class="card-subtitle">Authenticated HKDF-SHA-256 + AES-256-GCM message envelopes</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:12px; color:var(--text-dim);">Chat With:</span>
+            <select class="form-select" id="message-recipient-select" style="width: auto; padding: 4px 10px;" onchange="refreshMessages()"></select>
+          </div>
+        </div>
+
+        <div class="chat-box">
+          <div class="chat-messages" id="chat-messages-container"></div>
+          <form class="chat-input-bar" id="chat-form">
+            <input type="text" class="form-input" id="message-text-input" placeholder="Type a message (protected by ML-KEM + ML-DSA)..." required autocomplete="off">
+            <button type="submit" class="btn btn-primary">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              Send
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 5: KEY REGISTRY & IDENTITY DIRECTORY
+         ======================================================================== -->
+    <section class="tab-content" id="tab-identity">
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Public Key Identity Registry</h2>
+            <p class="card-subtitle">Standardized SHA-256 Public Key Fingerprints and Algorithm Associations</p>
+          </div>
+        </div>
+
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>User Identity</th>
+              <th>Profile Suite</th>
+              <th>KEM Public Key Fingerprint</th>
+              <th>Signature Public Key Fingerprint</th>
+              <th>Identity Verification</th>
+            </tr>
+          </thead>
+          <tbody id="user-directory-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Security Audit Log Card -->
+      <div class="glass-card" style="margin-top: 24px;">
+        <div class="card-header">
+          <h3 class="card-title">Security & Cryptographic Event Audit Trail</h3>
+          <button class="btn btn-outline btn-sm" onclick="loadSecurityAuditLogs()">Refresh Audit Log</button>
+        </div>
+        <div class="terminal-body" id="security-audit-log-body" style="background:#020408; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); max-height:220px; overflow-y:auto;"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 6: ARCHITECTURE & THREAT MODEL
+         ======================================================================== -->
+    <section class="tab-content" id="tab-architecture">
+      <div class="glass-card" style="margin-bottom: 24px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">System Architecture & Cryptographic Primitives</h2>
+            <p class="card-subtitle">Implementation of NIST FIPS 203, FIPS 204, RFC 9180, and SP 800-38D</p>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 16px;">
+          <div style="background:rgba(8,12,20,0.7); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:16px;">
+            <h4 style="color:#00f2fe; font-family:var(--font-heading); margin-bottom:8px;">1. Key Establishment (ML-KEM-768)</h4>
+            <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+              Module-Lattice-Based Key-Encapsulation Mechanism standardized in <strong>NIST FIPS 203</strong>.
+              Establishes a 256-bit post-quantum shared secret without transmitting private key material.
+            </p>
+          </div>
+
+          <div style="background:rgba(8,12,20,0.7); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:16px;">
+            <h4 style="color:#a78bfa; font-family:var(--font-heading); margin-bottom:8px;">2. Digital Signatures (ML-DSA-65)</h4>
+            <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+              Standardized in <strong>NIST FIPS 204</strong>. Signs canonical transfer manifests binding
+              file digest, recipient identity, chunk nonces, and timestamp to authenticate sender origin.
+            </p>
+          </div>
+
+          <div style="background:rgba(8,12,20,0.7); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:16px;">
+            <h4 style="color:#10b981; font-family:var(--font-heading); margin-bottom:8px;">3. Hybrid Combiner (RFC 9180)</h4>
+            <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+              Combines classical <strong>X25519</strong> with <strong>ML-KEM-768</strong> using HKDF-SHA-256.
+              Remains provably secure if <em>either</em> discrete logs or lattice problems remain hard.
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding: 18px; background: rgba(0,242,254,0.04); border: 1px solid rgba(0,242,254,0.15); border-radius: var(--radius-md);">
+          <h4 style="font-family:var(--font-heading); color:#bae6fd; margin-bottom:8px;">Threat Model & Security Assumptions</h4>
+          <ul style="font-size:13px; color:var(--text-muted); line-height:1.8; margin-left:20px;">
+            <li><strong>Adversary Capabilities:</strong> Full passive interception and active modification of network traffic, stored ciphertext tampering, replay of packages, and untrusted transfer server.</li>
+            <li><strong>Security Guarantees:</strong> End-to-end confidentiality via AES-256-GCM, sender authenticity via ML-DSA-65 signatures, tamper detection on tags and manifests, and replay prevention via unique transfer IDs.</li>
+            <li><strong>Prototype key handling:</strong> The server stores ciphertext packages and local prototype vault data; production deployment requires hardened client-side key storage.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Decrypted File Modal -->
+  <div class="modal-overlay" id="decrypted-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="card-title">Plaintext Recovery & Verification</h3>
+        <button class="modal-close" onclick="closeDecryptedModal()">&times;</button>
+      </div>
+      <div id="modal-decrypt-details"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+        <button class="btn btn-outline" onclick="closeDecryptedModal()">Close</button>
+        <a class="btn btn-primary" id="modal-download-btn" href="#" download>Download Recovered File</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
